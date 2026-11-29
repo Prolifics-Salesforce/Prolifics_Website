@@ -194,6 +194,21 @@ Both previews redirect inner pages (/services/..., /solutions/..., /about, /cont
    the Locations page has a UK band. `build_site.py --only ai,uk` rebuilds named pages without touching the sitemap
    list or vercel.json.
 
+31. Journey before a form (29 Nov 2026, Mouni), first party, so it works when HubSpot or Tag Manager scripts are
+   blocked. With analytics consent only, `journey()` in consent.js adds { path, title, ts } per page view to
+   localStorage `plx_journey` (last 30, a repeat of the page just before is skipped) and on the first visit stores
+   `plx_first` (landing path, referrer without its query string, utm_source, utm_medium, utm_campaign, time). Paths
+   never include the query string. Rejecting or withdrawing consent deletes both keys. pages.js sends both with the
+   contact form and every event form (and `context.hutk` when a hubspotutk cookie exists); the list is not cleared on
+   submit. `journeyFields()` in api/lead.js checks and trims them and writes the contact properties
+   pre_submission_journey ("time | title | path" per line), pages_viewed_before_form, first_page_seen,
+   last_resource_viewed (last path under /resources/ or /events/), first_referrer, first_utm_source,
+   first_utm_medium and first_utm_campaign. Sandbox only: they are sent only to the portals in `JOURNEY_PORTALS`
+   (52356695); add the production Hub ID after creating the properties there. If HubSpot refuses them the lead is
+   sent again without them. The eight properties must exist in the portal: the site's token cannot read or create
+   properties (no schema scope), so that was not checked from here. The cookie policy and UK privacy notice describe
+   the list. The consent rule is for the owner to confirm with legal.
+
 ## House rules for everything written
 
 American English. No em or en dashes (builders print a count, it must be 0). No exclamation marks. No pricing.

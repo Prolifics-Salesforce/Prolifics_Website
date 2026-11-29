@@ -1457,7 +1457,7 @@ html.cmp-lock{overflow:hidden}
   var CATS = {
     analytics: {
       label: "Analytics (Google Analytics)",
-      text: "Counts visits and pages viewed so we can improve the site. Loaded through Google Tag Manager. Cookies: _ga and _ga_<ID> (2 years).",
+      text: "Counts visits and pages viewed so we can improve the site, through Google Tag Manager. Also keeps, in this browser only, a list of the pages you viewed here; if you send us a form, that list is sent with it. Cookies: _ga and _ga_<ID> (2 years).",
       scripts: [GTM],
       cookies: [/^_ga/, /^_gid$/, /^_gat/]
     }
@@ -1492,7 +1492,44 @@ html.cmp-lock{overflow:hidden}
       document.body.appendChild(el);
     });
   }
+  /* Journey before a form (29 Nov 2026). First party only: nothing here makes a network request, so it works when
+     HubSpot or Tag Manager scripts are blocked. With analytics consent, each page view adds { path, title, ts } to
+     localStorage "plx_journey" (last 30, a repeat of the page just before is skipped), and the first visit stores
+     "plx_first": landing path, referrer, utm_source, utm_medium, utm_campaign and time. pages.js sends both with a
+     form to /api/lead, which writes them to HubSpot contact properties. Only the path is kept, never the query
+     string, and the referrer is kept without its query string. The list is not cleared on submit, so a later form
+     shows the fuller journey. Without consent nothing is stored, and withdrawing consent deletes both keys.
+     The owner is to confirm this rule with legal. */
+  var J_KEY = "plx_journey", F_KEY = "plx_first", J_MAX = 30;
+  function journey(on) {
+    try {
+      if (!on) { localStorage.removeItem(J_KEY); localStorage.removeItem(F_KEY); return; }
+      var now = Date.now(), path = location.pathname.slice(0, 200), list = [];
+      try { list = JSON.parse(localStorage.getItem(J_KEY)) || []; } catch (e) { list = []; }
+      if (!Array.isArray(list)) list = [];
+      if (!localStorage.getItem(F_KEY)) {
+        var q = new URLSearchParams(location.search), ref = "";
+        try { if (document.referrer) { var u = new URL(document.referrer); if (u.host !== location.host) ref = u.origin + u.pathname; } } catch (e) {}
+        var cut = function (k) { return (q.get(k) || "").slice(0, 120); };
+        localStorage.setItem(F_KEY, JSON.stringify({ landing: path, referrer: ref.slice(0, 300), utm_source: cut("utm_source"),
+          utm_medium: cut("utm_medium"), utm_campaign: cut("utm_campaign"), ts: now }));
+      }
+      var last = list[list.length - 1];
+      if (!(last && last.path === path)) {
+        list.push({ path: path, title: document.title.slice(0, 120), ts: now });
+        localStorage.setItem(J_KEY, JSON.stringify(list.slice(-J_MAX)));
+      }
+      // Article and event pages get their real title from HubSpot a moment after loading: keep that one.
+      setTimeout(function () {
+        try {
+          var l = JSON.parse(localStorage.getItem(J_KEY)) || [], e = l[l.length - 1], t = document.title.slice(0, 120);
+          if (e && e.path === path && e.title !== t) { e.title = t; localStorage.setItem(J_KEY, JSON.stringify(l)); }
+        } catch (x) {}
+      }, 3000);
+    } catch (e) {}   // storage blocked or full: the site works the same without it
+  }
   function apply(c, before) {
+    journey(!!c.analytics);
     shown.forEach(function (k) {
       if (c[k]) load(k);
       else if (before && before[k]) { wipe(CATS[k].cookies); location.reload(); }
@@ -1650,8 +1687,14 @@ html.cmp-lock{overflow:hidden}
       });
       if (bad) { bad.focus(); return; }
       btn.disabled = true; msg.className = "lf-m"; msg.textContent = "Sending your request";
+      // The pages viewed before this form and the first touch, kept by consent.js only with analytics consent (so
+      // both are empty without it). They are left in place after sending: a later form shows the fuller journey.
+      // hubspotutk exists only if a HubSpot script ever set it on this domain; it is passed on when it does.
+      var store = function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+      var hutk = (document.cookie.match(/(?:^|; )hubspotutk=([0-9a-f]{32})/) || [])[1];
+      var ctx = { pageUri: location.href, pageName: document.title }; if (hutk) ctx.hutk = hutk;
       fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fields: fields, context: { pageUri: location.href, pageName: document.title } }) })
+        body: JSON.stringify({ fields: fields, context: ctx, journey: store("plx_journey") || [], first_touch: store("plx_first") || null }) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error("rejected"); }); })
         .then(function () {
           var ok = document.createElement("div"), h = document.createElement("h3"), t = document.createElement("div");
