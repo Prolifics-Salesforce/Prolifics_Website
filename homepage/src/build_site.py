@@ -467,6 +467,7 @@ def locations_page():
     body = (P.hero("Locations", page["h1"], lead_of(page), "globe", ("13", "offices in 6 countries"), ("See all offices", "#offices"))
             + '<section class="ps" id="offices"><div class="wrap"><header class="ps-h wide" data-r><p class="eyebrow">Offices</p><h2>Find your nearest Prolifics office</h2></header>'
               '<div class="fcs2" role="group" aria-label="Filter by region">%s</div><div class="locs" id="loc-list">%s</div></div></section>' % ("".join(chips), cards)
+            + band("United Kingdom", "Three UK offices and two UK group firms", "London, Borehamwood and Stevenage, home to Prolifics Testing and Tier 2 Consulting, with UK frameworks, UK clients and how we handle data under UK GDPR.", ("Prolifics in the UK", "/uk"))
             + contact("Talk to Our Experts", "A Prolifics expert in your industry and platform will get back to you within one business day."))
     return shell("Locations", page["desc"], body, [("Home", "/"), ("About Us", "/about"), ("Locations", None)])
 
@@ -670,11 +671,18 @@ def all_pages():
                   "events": happenings_page, "events/detail": happening_detail, "resources/article": resource_article, "resources/item": resource_article})
     for k in LEGAL_PAGES: pages[k] = (lambda k=k: legal_page(k))
     pages["group"] = group_landing
+    import uk_pages   # UK page, UK privacy notice and cookie policy (27 Nov 2026)
+    pages["uk"] = uk_pages.uk_page
+    pages["uk/privacy-notice"] = uk_pages.privacy_notice
+    pages["cookies"] = uk_pages.cookie_policy
     for k in GROUP_PAGES: pages["group/" + k] = (lambda k=k: group_page(k))
+    import ai_page, sap_page   # 28 Nov 2026: the /ai page (persistent.com/ai pattern) and the SAP capabilities page
+    pages["ai"] = ai_page.ai_page
+    pages["services/sap"] = sap_page.sap_page
     return pages
 
 def assets():
-    for f in set(LOGOS) | {c[0] for c in CASES} | set(HC["logos"]) | {x for v in IND_LOGOS.values() for x in v} | {x for k, t, fs in WALL for x in fs}:
+    for f in set(LOGOS) | {c[0] for c in CASES} | set(HC["logos"]) | {x for v in IND_LOGOS.values() for x in v} | {x for k, t, fs in WALL for x in fs} | {c["logo"] for c in LIB.values() if c["logo"]}:
         P.ASPECT[f] = prep(os.path.join(H.GTM, "clients", f), os.path.join(DIST, "assets", "clients", f))
     os.makedirs(os.path.join(DIST, "assets", "people"), exist_ok=True)
     for n, f in PHOTOS.items():
@@ -688,7 +696,11 @@ if __name__ == "__main__":
     if not os.path.exists(os.path.join(DIST, "index.html")): sys.exit("Run build_home.py first")
     assets()
     pages = all_pages()
+    if "--only" in sys.argv:   # quick rebuild of named pages, e.g. --only ai,uk,services/sap
+        keep = sys.argv[sys.argv.index("--only") + 1].split(",")
+        pages = {k: v for k, v in pages.items() if k in keep}
     total_d = total_x = 0
+    DRAFTS = []
     for path, fn in sorted(pages.items()):
         u = "/" + path
         P.FORM["key"] = (PRACTICE_PATH.get(u) or (SVC[u][0] if u in SVC else None) or ("sf" if u == "/services/agentforce" else None)
@@ -696,6 +708,11 @@ if __name__ == "__main__":
                          or ("solutions" if path.startswith("solutions") else "general"))
         out, n, b = optimize(fn(), os.path.join(HERE, "img2"), os.path.join(DIST, "assets", "img"))
         out = L.delink(P.absolutize(out)); L.check(out, "/" + path)
+        # A page that still carries draft items marked todo (the UK privacy notice, until Prolifics legal confirms them)
+        # is published but kept out of search engines and the sitemap. The 28 Nov build refused to build instead.
+        if 'class="todo"' in out:
+            DRAFTS.append("/" + path)
+            if P.FINAL: out = out.replace("<title>", '<meta name="robots" content="noindex, nofollow"><title>', 1)
         d = os.path.join(DIST, path); os.makedirs(d, exist_ok=True)
         open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(out)
         text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", out, flags=re.S); vis = re.sub(r"<[^>]+>", " ", text)
@@ -706,9 +723,10 @@ if __name__ == "__main__":
     # thank-you page and the API stay out. With --noindex every page is kept out again.
     NOINDEX = [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]
     SHELLS = ["/resources/article", "/resources/item", "/events/detail", "/thank-you"]
-    listed = sorted("/" + p for p in pages if "/" + p not in SHELLS)
+    listed = sorted("/" + p for p in pages if "/" + p not in SHELLS + DRAFTS)
+    if "--only" in sys.argv: sys.exit("%d pages rebuilt (sitemap list and vercel.json left as they were)" % len(pages))
     json.dump(["/"] + listed, open(os.path.join(HERE, "api", "_paths.json"), "w"), indent=0)   # read by /api/sitemap
-    vc = {"headers": ([{"source": s, "headers": NOINDEX} for s in SHELLS + ["/api/(.*)"]] if P.FINAL else [{"source": "/(.*)", "headers": NOINDEX}]), "trailingSlash": False,
+    vc = {"headers": ([{"source": s, "headers": NOINDEX} for s in SHELLS + DRAFTS + ["/api/(.*)"]] if P.FINAL else [{"source": "/(.*)", "headers": NOINDEX}]), "trailingSlash": False,
           # Solutions removed from the site (Mac, 23 Nov 2026): old links land on Services
           "redirects": [{"source": "/happenings", "destination": "/events", "permanent": False},   # renamed to Events, 28 Nov 2026
                         {"source": "/happenings/:slug", "destination": "/events/:slug", "permanent": False},
@@ -717,7 +735,10 @@ if __name__ == "__main__":
                         {"source": "/resources/ai-data-readiness", "destination": "/resources/article/ai-data-readiness", "permanent": False},
                         {"source": "/resources/enterprise-ai-evaluation", "destination": "/resources/article/enterprise-ai-evaluation", "permanent": False},
                         {"source": "/solutions", "destination": "/services", "permanent": False},
-                        {"source": "/solutions/:p*", "destination": "/services", "permanent": False}],
+                        {"source": "/solutions/:p*", "destination": "/services", "permanent": False},
+                        # light and dark are one home page with a switch (29 Nov 2026); these addresses open it in that look
+                        {"source": "/dark", "destination": "/?theme=dark", "permanent": False},
+                        {"source": "/light", "destination": "/?theme=light", "permanent": False}],
           # every happening, and every library article, shares one page shell; the script on it reads the slug from the address
           "rewrites": [{"source": "/sitemap.xml", "destination": "/api/sitemap"}, {"source": "/robots.txt", "destination": "/api/sitemap?file=robots"},
                        {"source": "/events/:slug", "destination": "/events/detail"},

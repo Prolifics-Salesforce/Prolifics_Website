@@ -139,3 +139,21 @@
   });
   window.addEventListener("resize", function () { if (window.innerWidth > 1024 && !dr.hidden) bur.click(); });
 })();
+
+/* ---------- light and dark versions of the 48 hero (29 Nov 2026) ----------
+   The light look is the <style id="lh"> block; dark turns that block off. The script in <head> has already applied a
+   saved choice before first paint, so this only wires the two buttons and keeps them in step. */
+(function () {
+  var lh = document.getElementById("lh"), bs = [].slice.call(document.querySelectorAll(".thm [data-theme]"));
+  if (!lh || !bs.length) return;
+  function set(t, save) {
+    var dark = t === "dark";
+    lh.media = dark ? "not all" : "all";
+    document.documentElement.classList.toggle("dk", dark);
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#0B0F1A" : "#FBFAF7");
+    bs.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-theme") === t ? "true" : "false"); });
+    if (save) { try { localStorage.setItem("pl-theme", t); } catch (e) {} }
+  }
+  set(document.documentElement.classList.contains("dk") ? "dark" : "light");
+  bs.forEach(function (b) { b.addEventListener("click", function () { set(b.getAttribute("data-theme"), true); }); });
+})();

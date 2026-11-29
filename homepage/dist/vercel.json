@@ -37,6 +37,15 @@
    ]
   },
   {
+   "source": "/uk/privacy-notice",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex, nofollow"
+    }
+   ]
+  },
+  {
    "source": "/api/(.*)",
    "headers": [
     {
@@ -81,6 +90,16 @@
   {
    "source": "/solutions/:p*",
    "destination": "/services",
+   "permanent": false
+  },
+  {
+   "source": "/dark",
+   "destination": "/?theme=dark",
+   "permanent": false
+  },
+  {
+   "source": "/light",
+   "destination": "/?theme=light",
    "permanent": false
   }
  ],

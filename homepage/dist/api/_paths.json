@@ -6,8 +6,10 @@
 "/about/leadership",
 "/about/locations",
 "/about/social-impact",
+"/ai",
 "/contact",
 "/cookie-policy",
+"/cookies",
 "/events",
 "/group",
 "/group/castaliaz",
@@ -97,5 +99,6 @@
 "/services/sn-itsm",
 "/services/sn-otto",
 "/services/sn-security",
-"/services/testing-for-ai"
+"/services/testing-for-ai",
+"/uk"
 ]

@@ -129,6 +129,12 @@ add("cpg-btp", "A global CPG enterprise", "Consumer goods", "Legacy SAP and EDI 
     "A composable, event-driven, API-first integration architecture for better vendor collaboration.",
     None, None, "r04", None, "Prolifics", PA + "sap-btp-legacy-modernization-in-cpg", ["sap"], ["retail"])
 
+# prolifics-testing.com SAP case studies (28 Nov 2026, checked live)
+add("nutrien", "Nutrien", "Agriculture", "Test automation for an SAP S/4HANA migration",
+    "Prolifics Testing automated regression with Tosca so repeatable testing kept pace with the migration.",
+    "70%", "less test execution time", "p_sap", "nutrien.svg", "Prolifics Testing",
+    "https://www.prolifics-testing.com/case-studies/test-automation/nutrien-s-sap-s-4hana-migration-powered-by-test-automation", ["sap", "qe"], ["other"])
+
 PRACTICE_CASES = {
     "ai": ["rca-pharma", "rag-bank", "abs", "auto-data", "truck-load", "fraud-graph"],
     "fde": [],

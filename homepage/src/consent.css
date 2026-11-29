@@ -1,0 +1,43 @@
+/* Cookie consent banner and settings dialog (27 Nov 2026). Equal Accept and Reject buttons; no cookie wall. */
+.cmp{position:fixed;left:24px;bottom:24px;z-index:90;width:min(460px,calc(100vw - 32px));background:#fff;color:var(--text);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 18px 50px rgba(0,24,74,.18);padding:22px 22px 20px;font-size:14px;line-height:1.55}
+.cmp-h{font-family:var(--disp);font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--navy);margin-bottom:6px}
+.cmp-p{color:#3D4556}.cmp-p a,.cmp-card p a{color:var(--navy);text-decoration:underline;text-underline-offset:2px;font-weight:600}
+.cmp-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cmp-btn{flex:1 1 auto;min-height:44px;padding:0 18px;border-radius:999px;background:var(--navy);color:#fff;font-weight:600;font-size:14px;white-space:nowrap;transition:background .2s}
+.cmp-btn:hover{background:#0077B6}
+.cmp-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}.cmp-ghost:hover{background:#F2F5FA;color:var(--navy)}
+.cmp-dlg{position:fixed;inset:0;z-index:95;background:rgba(0,16,48,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.cmp-dlg[hidden]{display:none}
+.cmp-card{background:#fff;color:var(--text);border-radius:18px;width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:28px;font-size:14px;line-height:1.55}
+.cmp-card h2{font-size:26px;letter-spacing:-.02em;color:var(--navy);margin-bottom:8px}
+.cmp-card>p{color:#3D4556}
+.cmp-l{margin-top:18px;border-top:1px solid var(--line)}
+.cmp-l li{display:flex;gap:16px;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.cmp-l b{display:block;font-size:15px;color:var(--navy)}.cmp-l li span:not(.cmp-on){color:#5A6273;font-size:13.5px}
+.cmp-on{flex:none;font-size:12.5px;font-weight:600;color:#147A4A;background:#E3F6EC;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.cmp-sw{flex:none;position:relative;width:52px;height:30px;cursor:pointer}
+.cmp-sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.cmp-sw span{position:absolute;inset:0;border-radius:999px;background:#C9CED8;transition:background .2s}
+.cmp-sw span:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.cmp-sw input:checked+span{background:var(--navy)}.cmp-sw input:checked+span:after{transform:translateX(22px)}
+.cmp-sw input:focus-visible+span{outline:2px solid var(--cy);outline-offset:3px}
+.cmp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html.cmp-lock{overflow:hidden}
+.ftr-l button.cmp-open{display:inline-block;padding:8px 0;font-size:13px;color:inherit}.ftr-l button.cmp-open:hover{color:#fff}
+.privn{font-size:13px;color:#5A6273;margin-top:12px}.privn a{color:var(--navy);text-decoration:underline;text-underline-offset:2px}
+@media (max-width:600px){.cmp{left:16px;right:16px;bottom:16px;width:auto;padding:16px 16px 14px}.cmp-p{font-size:13.5px}.cmp-btn{flex:1 1 calc(50% - 4px)}.cmp-ghost{flex-basis:100%}.cmp-card{padding:22px}}
+@media (prefers-reduced-motion:reduce){.cmp-sw span,.cmp-sw span:after,.cmp-btn{transition:none}}
+/* UK page: data protection panel */
+.dp{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.dp-c{background:#fff;border:1px solid var(--line);border-top:3px solid var(--navy);padding:26px 26px 24px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.dp-c h3{font-size:21px;color:var(--navy);letter-spacing:-.015em}.dp-c p{color:var(--mut);font-size:15px}
+.dp-a{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}.dp-a .btn{margin-top:0;height:46px}
+@media (max-width:900px){.dp{grid-template-columns:1fr}}
+/* legal documents: privacy notice and cookie policy */
+.legal h2{font-size:clamp(24px,2.2vw,32px)}.legal h3{font-size:19px;color:var(--navy);margin:26px 0 8px}
+.legal p,.legal li{color:#2E3647;font-size:16px;line-height:1.7}.legal p+p{margin-top:12px}
+.legal ul.dots{list-style:disc;padding-left:22px;margin:10px 0}.legal ul.dots li{margin:6px 0}
+.legal a:not(.lnk):not(.btn){color:var(--navy);text-decoration:underline;text-underline-offset:2px}
+.legal .tbl{margin:14px 0}.legal .upd{font-size:14px;color:var(--mut)}
+.legal .todo{background:#FFF4DB;color:#8A5A00;font-weight:600;padding:1px 6px;border-radius:4px}
