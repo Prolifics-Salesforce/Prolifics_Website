@@ -183,8 +183,7 @@ def page(final=False):
             '<title>Prolifics | AI, Data & Forward Deployed Engineering</title>'
             '<meta name="description" content="48 years of making enterprise technology work. Prolifics builds and runs AI across data platforms, Salesforce, ServiceNow and SAP.">'
             '<script>document.documentElement.className+=" js"</script><link rel="icon" href="assets/favicon.png">'
-            '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-            '<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">'
+            '<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>'
             '<style>%s%s</style></head><body class="kpage"><a class="skip" href="#main">Skip to content</a>%s%s<main id="main">%s%s%s%s%s%s%s%s%s%s%s%s%s%s</main>%s'
             '<script>%s</script><script>%s</script></body></html>'
             % (robots, H.CSS, KCSS, header(), drawer(), hero(), jump(), who() + standing(), recog(), stories(), helps(), aiband(), insights(), band(), people(), partners(),
@@ -198,6 +197,7 @@ if __name__ == "__main__":
         im.save(os.path.join(DIST, "assets", "people", f.rsplit(".", 1)[0] + ".webp"), "WEBP", quality=80, method=6)
     for f in ["Prolifics-logo-2025.png", "prolifics-logo-white.png", "favicon.png"]:
         shutil.copy(os.path.join(GTM, f), os.path.join(DIST, "assets", {"Prolifics-logo-2025.png": "prolifics-logo.png"}.get(f, f)))
+    shutil.copytree(os.path.join(HERE, "fonts"), os.path.join(DIST, "assets", "fonts"), ignore=shutil.ignore_patterns("*.css"), dirs_exist_ok=True)
     from logoutil import prep
     for f in set(LOGOS + [c[0] for c in CASES]):
         prep(os.path.join(GTM, "clients", f), os.path.join(DIST, "assets", "clients", f))

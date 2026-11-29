@@ -2,6 +2,7 @@
    The hero moves to a light, warm white ground so the full color 48 carries the page. Dark surfaces elsewhere
    use the Prolifics navy family instead of near black. Loaded last by every page. */
 :root{--deep:#00184A;--deep2:#002463;--cyd:#0077B6;--paper2:#F7F6F2}
+/* @light-hero */
 /* header stays light at all times; the utility strip is brand navy */
 .util{background:var(--deep);border-bottom-color:rgba(255,255,255,.1)}
 .top .hdr{background:rgba(255,255,255,.94);border-color:var(--line);color:var(--text)}
@@ -30,6 +31,7 @@
 .era-y{color:var(--cyd)}.era-t{color:var(--navy)}.era-d{color:var(--mut)}
 .tk{color:var(--mut2)}.tk:hover,.tk.on,.tk.done{color:var(--navy)}
 .tk-bar{background:rgba(0,31,91,.12)}.tk-bar i{background:var(--cyd)}
+/* @end-light-hero */
 /* dark sections: brand navy instead of black */
 .fde{background:linear-gradient(160deg,var(--deep) 0%,var(--deep2) 100%)}
 .grp,.cta{background:var(--deep)}
@@ -39,3 +41,14 @@
 /* 48 fill (22 Nov 2026): the photo layer spans the whole numeral so the 8 is never clipped, and is zoomed less so it stays sharp */
 .n48-l{right:0;bottom:0;background-size:135% auto}
 @keyframes kb{from{background-size:150% auto;background-position:42% 45%}to{background-size:122% auto;background-position:55% 55%}}
+/* light and dark switch in the header of pages with the 48 hero (29 Nov 2026) */
+.thm{margin-left:auto;display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;flex:none}
+.thm button{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--mut);transition:background .2s,color .2s}
+.thm button svg{width:18px;height:18px}
+.thm button:hover{color:var(--navy)}
+.thm button[aria-pressed=true]{background:var(--navy);color:#fff}
+.thm+.hdr-cta{margin-left:0}.thm~.burger{margin-left:0}
+.dk .top .thm{border-color:rgba(255,255,255,.28)}
+.dk .top .thm button{color:rgba(255,255,255,.7)}.dk .top .thm button:hover{color:#fff}
+.dk .top .thm button[aria-pressed=true]{background:#fff;color:#0B0F1A}
+@media (prefers-reduced-motion:reduce){.thm button{transition:none}}

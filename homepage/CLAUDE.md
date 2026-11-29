@@ -146,6 +146,54 @@ Both previews redirect inner pages (/services/..., /solutions/..., /about, /cont
 12. Client logos are a static even grid, not a marquee (Mac, 22 Nov 2026, harvey.ai customer wall as the reference):
    `logo_grid()` in build_home.py with `src/logogrid.css`, 6 columns, 4 at tablet, 3 on phones.
 
+25. Merge of the 28 Nov 2026 build (29 Nov 2026, Mouni). A second copy of this project had been built from the 24 Nov code
+   and did not have items 18 to 24. Its additions were merged into this one; nothing from items 18 to 24 was removed.
+   The decisions behind those additions are items 26 to 30. Where the two copies disagreed, this site's rules won:
+   the native lead form stays (the other copy still had the HubSpot embed), nothing links off the site (item 23, so
+   the corrected McKesson link and the new Nutrien link land on the case study library like every other case link,
+   and the CCPA footer link is gone), search engines stay open (item 24), and no HubSpot script runs in the browser.
+26. Light and dark home page (Mac, 28 Nov 2026: "There is a dark 48 years - build one version of home page with dark",
+   then "Let's make dark version the main version"; Mouni, 29 Nov 2026: keep the deployed light look and offer dark as
+   well). One page, two looks, with a sun and moon switch in the header of the pages that carry the 48 hero (home and
+   /uk). Light is the default. The light look is the block of palette.css between `/* @light-hero */` and
+   `/* @end-light-hero */`; build_home.page() ships it as its own `<style id="lh">` and dark turns that element off,
+   which leaves the original dark hero and header of home.css. The choice is kept in localStorage (`pl-theme`); the
+   script in `THEME_INIT` applies it before first paint and the code at the end of home.js wires the buttons.
+   `/dark` and `/light` redirect to `/?theme=dark` and `/?theme=light`. Inner pages are always light.
+27. UK page and UK GDPR (27 and 28 Nov 2026, Mac: "We need an UK Page ... Also add GDPR compliance stuff"; "UK one
+   also keep 48 Years Experience and make add our services"). `src/uk_pages.py` builds /uk in the home page style
+   (48 hero with UK copy, UK client strip, stats, practices, offices, FDE, UK group firms, frameworks, UK clients,
+   industries, group, data protection, UK form), /uk/privacy-notice and /cookies; the legal copy is in
+   `src/legal_content.py` with sources in its docstring. H.hero() and H.page() take parameters for this. Facts: London
+   is the UK establishment of Prolifics, Inc. (Companies House BR002404), not a UK company; Prolifics Testing UK
+   Limited 03814910; Tier 2 Consulting Limited 04361268. The privacy notice is a DRAFT for Prolifics legal: amber
+   "todo" items (ICO registration number, transfer safeguard, retention periods). While any remain, build_site.py
+   publishes the page with a draft note, adds noindex (meta tag and header) and leaves it out of the sitemap; the
+   28 Nov build refused to build instead. `/cookies` is the cookie policy that matches the banner and is the one the
+   footer links to; `/cookie-policy` (item 23, copied from prolifics.ai) is still built but no longer linked.
+28. Cookie consent (27 Nov 2026, adapted 29 Nov 2026): `src/consent.js` and `src/consent.css`, on every page through
+   build_home's CSS and JS. Accept all and Reject all are equal, the switch defaults off, the choice is kept 180 days in
+   the `prolifics_consent` cookie, "Cookie settings" in every footer reopens it, and withdrawing deletes the analytics
+   cookies and reloads. This replaces "there is no cookie consent banner yet" in item 22. The 28 Nov version gated the
+   HubSpot tracking and chat script; this site runs no HubSpot script, so the one optional category is analytics:
+   Google Tag Manager (which carries GA4) is loaded by consent.js only after Accept. GTM_HEAD and GTM_BODY in
+   build_home.py are therefore empty and `%GTM_ID%` in consent.js is filled in at build time. Analytics counts only
+   visitors who accept. To go back to tracking everyone, restore the two snippets and drop the analytics category.
+29. Self-hosted fonts (27 Nov 2026): Inter and Inter Tight in `src/fonts` (Latin and Latin Extended), served from
+   /assets/fonts and declared in `src/fonts/fonts.css`, so no page asks Google Fonts for anything.
+30. /ai and the SAP page (28 Nov 2026). /ai (`src/ai_page.py`, `src/ai.css`), modeled on persistent.com/ai: "Ground.
+   Connect. Prove.", reality check, pillars, layered architecture, trust cards, outcome tabs, an eleven service "What
+   we do" section, case studies, why Prolifics, AI partner grid, AI form. Mac: "the ai page seems too agentic", so
+   the copy covers the whole AI and data practice. The MIT NANDA 95% figure is cited to Fortune. "AI" is the first
+   item in the main menu and the drawer. /services/sap is a custom page (`src/sap_page.py`) in the Salesforce v2
+   pattern (Mac: "We need to have SAP capabilities page"): ECC dates from SAP News, SAP Q3 2026 figures from sec.gov,
+   a ten service explorer with proof, six industries, published SAP work, delivery path, the Castaliaz story (PR
+   Newswire figures), credentials and FAQ. The prolifics.ai "400+ SAP professionals" figure is not used because it
+   does not reconcile with Castaliaz's 140+. Also: the McKesson case study is the S/4HANA validation one (99%+ DRE,
+   60%+ savings), Nutrien (70% less test execution time) was added to cases.py, "United Kingdom" is in the footer and
+   the Locations page has a UK band. `build_site.py --only ai,uk` rebuilds named pages without touching the sitemap
+   list or vercel.json.
+
 ## House rules for everything written
 
 American English. No em or en dashes (builders print a count, it must be 0). No exclamation marks. No pricing.
@@ -165,7 +213,11 @@ case study. Satya's quote is from prolifics.ai/leadership; do not invent quotes 
 | `src/k.css`, `src/k-hero.css` | Version 2 styles (k-hero holds the rolling banner, partner logos, responsive pass) |
 | `src/home.js`, `src/k.js` | Behavior: mega menus, 48 hero, practice rows, case study cards, banners, counters |
 | `src/standing.py`, `src/standing.css` | IBM and SAP credentials strip, shared by both versions |
-| `src/palette.css` | Light hero and navy dark surfaces for version 1 and the inner pages (22 Nov 2026) |
+| `src/palette.css` | Light hero and navy dark surfaces for version 1 and the inner pages (22 Nov 2026); the light and dark switch |
+| `src/ai_page.py`, `src/ai.css`, `src/sap_page.py` | The /ai page and the SAP capabilities page (item 30) |
+| `src/uk_pages.py`, `src/legal_content.py` | /uk, the UK privacy notice and the cookie policy (item 27) |
+| `src/consent.js`, `src/consent.css` | Cookie banner and settings dialog; loads Tag Manager after consent (item 28) |
+| `src/fonts/` | Self-hosted Inter and Inter Tight (item 29) |
 | `src/build_pages.py`, `src/pages_content.py` | Inner pages: builder and copy (sources in the docstring) |
 | `src/pages.css`, `src/pages.js` | Inner page styles; scroll spy for the sub navigation and sidebar |
 | `src/optimize.py` | Ships only the photos a page uses, as WebP sized per use |
@@ -179,7 +231,8 @@ case study. Satya's quote is from prolifics.ai/leadership; do not invent quotes 
 
 ## Build
 
-Requirements: Python 3.9+, Pillow, Google Chrome (only for the deck PDF), Vercel CLI for deploys.
+Requirements: Python 3.9+, Pillow, beautifulsoup4 (the UK page reads the reference locations page), Google Chrome
+(only for the deck PDF), Vercel CLI for deploys.
 
 ```
 python3 src/build_home.py      # version 1 into dist/   (add --final to drop the noindex meta tag)

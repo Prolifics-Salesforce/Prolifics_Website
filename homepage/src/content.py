@@ -177,7 +177,7 @@ STORIES = [
      "https://prolifics.ai/resource-center/case-studies/azure-integration-modernization"),
     ("mckesson.svg", "McKesson", "99%+", "defect removal efficiency on an SAP S/4HANA migration",
      "Test automation that scales with change", "Healthcare distribution", "Prolifics Testing",
-     "https://www.prolifics-testing.com/case-studies/test-automation/transforming-business-with-scriptless-test-automation-mckesson"),
+     "https://www.prolifics-testing.com/case-studies/test-automation/test-validation-for-sap-s-4-hana-migration-mckesson"),
     ("teradyne.svg", "Teradyne", "10x", "faster firmware transfer for customers",
      "Customer and partner portals rebuilt", "Semiconductor test", "Prolifics",
      "https://www.casestudies.com/company/prolifics/case-study/teradyne-customer-case-study"),
@@ -251,9 +251,10 @@ FOOTER = [
                ("Prolifics Testing", "/group/prolifics-testing"), ("Tier 2 Consulting", "/group/tier-2-consulting"), ("Partnerships", "/partnerships")]),
     ("Industries", [("All industries", "/industries")] + [(i[0], i[2]) for i in INDUSTRIES]),
     ("Company", [("About Us", "/about"), ("Leadership", "/about/leadership"), ("Careers", "/about/careers"), ("Locations", "/about/locations"),
-                 ("Resource Center", "/resources"), ("Events", "/events"), ("Contact", "/contact")]),
+                 ("United Kingdom", "/uk"), ("Resource Center", "/resources"), ("Events", "/events"), ("Contact", "/contact")]),
 ]
-LEGAL = [("Legal Notice", "/legal-notice"), ("Privacy Policy", "/privacy-policy"), ("Cookie Policy", "/cookie-policy")]   # pages on this site
+# pages on this site; /cookies (29 Nov 2026) is the cookie policy that matches the consent banner
+LEGAL = [("Legal Notice", "/legal-notice"), ("Privacy Policy", "/privacy-policy"), ("UK Privacy Notice", "/uk/privacy-notice"), ("Cookie Policy", "/cookies")]
 
 SOL_IMG = {"Agentic Enterprise": "s_agentic", "Customer & Revenue": "s_customer", "Operations & Service": "s_ops",
            "Modernize": "s_modern", "Assure": "s_assure", "Industry Solutions": "s_industry"}
@@ -288,9 +289,9 @@ CASES = [
      "https://www.casestudies.com/company/prolifics/case-study/rac-customer-case-study"),
     ("mckesson.svg", "McKesson", "Healthcare distribution", "Prolifics Testing",
      "Test automation for an SAP S/4HANA migration",
-     "Prolifics Testing built scriptless test automation for the move to SAP S/4HANA, catching defects before release while the program kept changing.",
+     "Prolifics Testing ran end-to-end testing and validation for the move to SAP S/4HANA, with accelerators that cut cost and effort by over 60%.",
      "99%+", "defect removal efficiency", "cs_mckesson",
-     "https://www.prolifics-testing.com/case-studies/test-automation/transforming-business-with-scriptless-test-automation-mckesson"),
+     "https://www.prolifics-testing.com/case-studies/test-automation/test-validation-for-sap-s-4-hana-migration-mckesson"),
     ("broadridge.svg", "Broadridge Financial Solutions", "Financial services", "Prolifics",
      "Process automation in financial operations",
      "Automated matching took repetitive manual work out of business process outsourcing operations.",

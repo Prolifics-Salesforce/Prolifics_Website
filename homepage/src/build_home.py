@@ -21,17 +21,15 @@ def arrow():
 def label(n, t, light=False):
     return '<p class="lab%s"><span>%s</span>%s</p>' % (" lab-l" if light else "", n, E(t))
 
-# ---------------------------------------------------------------- Google Tag Manager (28 Nov 2026)
-# The standard container snippet, on every page: the script high in <head>, the noscript frame first in <body>.
-# Google Analytics 4 runs as a tag inside the container, so there is no separate gtag snippet. Change the container
-# by setting GTM_ID in the environment when building, or by editing the default here.
+# ---------------------------------------------------------------- Google Tag Manager (28 Nov 2026, consent 29 Nov 2026)
+# Google Analytics 4 runs as a tag inside the container, so there is no separate gtag snippet. Change the container by
+# setting GTM_ID in the environment when building, or by editing the default here.
+# Since 29 Nov 2026 the container is loaded by the cookie banner (consent.js), and only after the visitor accepts
+# analytics: nothing in <head> or <body> loads it any more, so GTM_HEAD and GTM_BODY are empty. They stay because both
+# page shells still place them. pages.js keeps pushing generate_lead to the dataLayer; without consent nothing reads it.
 GTM_ID = os.environ.get("GTM_ID", "GTM-P5ZMJ49Q")
-GTM_HEAD = ("<!-- Google Tag Manager --><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});"
-            "var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;"
-            "j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);"
-            "})(window,document,'script','dataLayer','" + GTM_ID + "');</script><!-- End Google Tag Manager -->")
-GTM_BODY = ('<!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=' + GTM_ID + '" '
-            'height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->')
+GTM_HEAD = ""
+GTM_BODY = ""
 
 # ---------------------------------------------------------------- header and mega menus (menu from the reference site)
 def mega_services():
@@ -78,8 +76,8 @@ def mega_resources():
         '<li><a href="%s"%s><b>%s</b><span>%s</span></a></li>' % (u, ' rel="noopener"' if u.startswith("http") else "", E(t), E(d)) for t, d, u in links)) for h, links in RESOURCES_MENU)
     return '<div class="mega" id="mega-resources" hidden><div class="wrap mega-in"><div class="mgs g2">%s</div></div></div>' % cols
 
-def header():
-    nav = [("Services", "services"), ("Industries", "industries"), ("Partnerships", "/partnerships"),
+def header(toggle=False):
+    nav = [("AI", "/ai"), ("Services", "services"), ("Industries", "industries"), ("Partnerships", "/partnerships"),
            ("Resources", "resources"), ("About Us", "about")]
     lis = "".join(('<li><a class="nv" href="%s">%s</a></li>' % (k, E(t))) if k.startswith("/") else
                   ('<li><button type="button" class="nv" aria-expanded="false" aria-controls="mega-%s" data-mega="mega-%s">%s'
@@ -90,9 +88,9 @@ def header():
             '<li><a href="/contact">Contact</a></li></ul></div></div>')
     return ('%s<header class="hdr" id="top"><div class="wrap hdr-in"><a class="brand" href="/" aria-label="Prolifics home">'
             '<img class="lg-w" src="assets/prolifics-logo-white.png" alt="Prolifics" width="140" height="21"><img class="lg-c" src="assets/prolifics-logo.png" alt="" width="128" height="44"></a>'
-            '<nav aria-label="Main"><ul class="nav">%s</ul></nav><a class="btn btn-c hdr-cta" href="/contact">Talk to Our Experts</a>'
+            '<nav aria-label="Main"><ul class="nav">%s</ul></nav>%s<a class="btn btn-c hdr-cta" href="/contact">Talk to Our Experts</a>'
             '<button type="button" class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button></div>'
-            '%s%s%s%s</header>' % (util, lis, mega_services(), mega_industries(), mega_resources(), mega_about()))
+            '%s%s%s%s</header>' % (util, lis, theme_switch() if toggle else "", mega_services(), mega_industries(), mega_resources(), mega_about()))
 
 def drawer():
     def acc(title, inner):
@@ -105,27 +103,31 @@ def drawer():
     abt = "".join('<p class="dh">%s</p>%s' % (E(h), "".join('<a href="%s">%s</a>' % (u, E(t)) for t, d, u in links)) for h, links in ABOUT)
     res = "".join('<p class="dh">%s</p>%s' % (E(h), "".join('<a href="%s"%s>%s</a>' % (u, ' rel="noopener"' if u.startswith("http") else "", E(t)) for t, d, u in links)) for h, links in RESOURCES_MENU)
     return ('<div class="drawer" id="drawer" hidden><div class="dr-in"><p class="dh top">Services</p>%s%s%s'
-            '<a class="dl" href="/partnerships">Partnerships</a>%s%s'
+            '<a class="dl" href="/ai">AI</a><a class="dl" href="/partnerships">Partnerships</a>%s%s'
             '<a class="btn btn-p blk" href="/contact">Talk to Our Experts</a></div></div>'
             % (svc, tech, acc("Industries", ind), acc("Resources", res), acc("About Us", abt)))
 
 # ---------------------------------------------------------------- hero: 48 years
-def hero():
+HERO_H1 = '48 years of making enterprise technology work. <em>Now we put AI to work inside it.</em>'
+HERO_LEAD = ('From developer tools in New York to AI agents in production: integration, data, Salesforce, ServiceNow and SAP, '
+             'delivered by 2,000+ engineers with forward deployed pods inside your teams.')
+
+def hero(kick="Celebrating 48 years of enterprise engineering", h1=HERO_H1, lead=HERO_LEAD,
+         ctas=(("Talk to Our Experts", "/contact"), ("Our 48 year story", "/about")), label="48 years of Prolifics"):
+    """The 48 year hero. h1 is trusted HTML (it carries an <em>); everything else is escaped."""
     layers = "".join('<span class="n48-l%s" style="background-image:url(assets/img/%s.jpg)" aria-hidden="true">48</span>' % (" on" if i == 0 else "", e[4]) for i, e in enumerate(ERAS))
     washes = "".join('<span class="wash%s" style="background-image:url(assets/img/%s.jpg)"></span>' % (" on" if i == 0 else "", e[4]) for i, e in enumerate(ERAS))
     ticks = "".join('<li><button type="button" class="tk" data-y="%s" data-t="%s" data-d="%s" aria-label="%s, %s"><span class="tk-y">%s</span><span class="tk-bar"><i></i></span></button></li>'
                     % (E(y), E(t), E(d), E(sh), E(y), E(sh)) for i, (y, sh, t, d, im) in enumerate(ERAS))
     y0, sh0, t0, d0, _ = ERAS[0]
-    return ('<section class="hero" aria-label="48 years of Prolifics"><div class="aur" aria-hidden="true"><i></i><i></i><i></i></div><div class="washes" aria-hidden="true">%s</div><div class="grain" aria-hidden="true"></div>'
-            '<div class="wrap hero-in"><div class="h-top"><p class="h-kick"><span class="h-sep"></span>Celebrating 48 years of enterprise engineering</p></div>'
+    return ('<section class="hero" aria-label="%s"><div class="aur" aria-hidden="true"><i></i><i></i><i></i></div><div class="washes" aria-hidden="true">%s</div><div class="grain" aria-hidden="true"></div>'
+            '<div class="wrap hero-in"><div class="h-top"><p class="h-kick"><span class="h-sep"></span>%s</p></div>'
             '<div class="h-main"><div class="n48" role="img" aria-label="48 years"><span class="n48-o" aria-hidden="true">48</span>%s<span class="n48-y">years</span></div>'
-            '<div class="h-copy"><h1>48 years of making enterprise technology work. <em>Now we put AI to work inside it.</em></h1>'
-            '<p class="lead">From developer tools in New York to AI agents in production: integration, data, Salesforce, ServiceNow and SAP, '
-            'delivered by 2,000+ engineers with forward deployed pods inside your teams.</p>'
-            '<div class="ctas"><a class="btn btn-c" href="/contact">Talk to Our Experts</a><a class="btn btn-gl" href="/about">Our 48 year story %s</a></div></div></div>'
+            '<div class="h-copy"><h1>%s</h1><p class="lead">%s</p>'
+            '<div class="ctas"><a class="btn btn-c" href="%s">%s</a><a class="btn btn-gl" href="%s">%s %s</a></div></div></div>'
             '<div class="era" aria-live="polite"><div class="era-cap"><p class="era-y">%s</p><p class="era-t">%s</p><p class="era-d">%s</p></div>'
             '<ol class="ticks" role="list">%s</ol></div></div></section>'
-            % (washes, layers, arrow(), E(y0), E(t0), E(d0), ticks))
+            % (E(label), washes, E(kick), layers, h1, E(lead), ctas[0][1], E(ctas[0][0]), ctas[1][1], E(ctas[1][0]), arrow(), E(y0), E(t0), E(d0), ticks))
 
 LOGO_ASPECT = {}   # filled by the build before rendering: trimmed aspect ratio per client logo
 
@@ -276,35 +278,62 @@ def cta():
 
 def footer():
     cols = "".join('<div class="fc-c"><h4>%s</h4><ul>%s</ul></div>' % (E(h), "".join('<li><a href="%s">%s</a></li>' % (u, E(t)) for t, u in links)) for h, links in FOOTER)
-    legal = "".join('<li><a href="%s">%s</a></li>' % (u, E(t)) for t, u in LEGAL)
+    legal = "".join('<li><a href="%s"%s>%s</a></li>' % (u, ' rel="noopener"' if u.startswith("http") else "", E(t)) for t, u in LEGAL)
+    legal += '<li><button type="button" class="cmp-open" data-cookie-settings>Cookie settings</button></li>'
     return ('<footer class="ftr"><div class="wrap"><div class="ftr-big" aria-hidden="true">Vision to Value<span>.</span></div><div class="ftr-t"><div class="ftr-b">'
             '<img src="assets/prolifics-logo-white.png" alt="Prolifics" width="150" height="23"><p>AI, data and forward deployed engineering for the enterprise. Founded in New York in 1978.</p>'
             '<p class="ftr-o">New York, Westbury, Trevose, Orlando, Toronto, London, Borehamwood, Stevenage, Hamburg, Dubai, Hyderabad, Pune</p>'
             '<a class="btn btn-c sm" href="/contact">Talk to Our Experts</a></div>%s</div>'
             '<div class="ftr-l"><p>&copy; 2026 Prolifics. All rights reserved.</p><ul>%s</ul></div></div></footer>' % (cols, legal))
 
-CSS = (open(os.path.join(HERE, "home.css"), encoding="utf-8").read() + open(os.path.join(HERE, "home-v4.css"), encoding="utf-8").read()
-       + open(os.path.join(HERE, "standing.css"), encoding="utf-8").read() + open(os.path.join(HERE, "palette.css"), encoding="utf-8").read() + open(os.path.join(HERE, "logogrid.css"), encoding="utf-8").read())
+FONTS = open(os.path.join(HERE, "fonts", "fonts.css"), encoding="utf-8").read()   # self hosted, no Google request
+CSS = (FONTS + open(os.path.join(HERE, "home.css"), encoding="utf-8").read() + open(os.path.join(HERE, "home-v4.css"), encoding="utf-8").read()
+       + open(os.path.join(HERE, "standing.css"), encoding="utf-8").read() + open(os.path.join(HERE, "palette.css"), encoding="utf-8").read() + open(os.path.join(HERE, "logogrid.css"), encoding="utf-8").read() + open(os.path.join(HERE, "consent.css"), encoding="utf-8").read())
 
 def standing():
     import standing as S
     return S.section(img, arrow, '<p class="lab"><span>IBM + SAP</span>Partner credentials</p>', "v1")
-JS = open(os.path.join(HERE, "home.js"), encoding="utf-8").read()
+JS = open(os.path.join(HERE, "home.js"), encoding="utf-8").read() + "\n" + open(os.path.join(HERE, "consent.js"), encoding="utf-8").read().replace("%GTM_ID%", GTM_ID)
 
-def page(final=False):
+# Light and dark versions of the 48 hero (29 Nov 2026). The dark version (Mac, 28 Nov 2026) is the original dark hero and
+# header from home.css; the light version is the block of palette.css between the two markers below. A page with the
+# switch ships that block as its own <style id="lh">, and dark simply turns that element off, so both looks come from one
+# page. The choice is kept in localStorage ("pl-theme"); ?theme=dark or ?theme=light in the address sets it too, which
+# is what /dark and /light redirect to (vercel.json in build_site.py). Light is the default.
+LIGHT_A, LIGHT_B = "/* @light-hero */", "/* @end-light-hero */"
+THEME_INIT = ('(function(){var t=null,m=/[?&]theme=(dark|light)(&|$)/.exec(location.search);try{t=localStorage.getItem("pl-theme");'
+              'if(m){t=m[1];localStorage.setItem("pl-theme",t)}}catch(e){if(m)t=m[1]}'
+              'if(t==="dark"){document.getElementById("lh").media="not all";document.documentElement.className+=" dk"}})()')
+
+def theme_switch():
+    sun = ('<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/>'
+           '<path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M4.5 15.5l1.4-1.4M14.1 5.9l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>')
+    moon = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 11.6A6.6 6.6 0 0 1 8.4 3.8a6.6 6.6 0 1 0 7.8 7.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+    return ('<div class="thm" role="group" aria-label="Page appearance"><button type="button" data-theme="light" aria-pressed="true" aria-label="Light version" title="Light version">%s</button>'
+            '<button type="button" data-theme="dark" aria-pressed="false" aria-label="Dark version" title="Dark version">%s</button></div>' % (sun, moon))
+
+def page(final=False, hero_html=None, main=None, title="Prolifics | AI, Data & Forward Deployed Engineering",
+         desc="48 years of making enterprise technology work. Prolifics builds and runs AI across data platforms, Salesforce, ServiceNow and SAP, with forward deployed engineering pods.",
+         extra_css="", extra_js="", canonical=None, toggle=None):
     robots = "" if final else '<meta name="robots" content="noindex, nofollow">'
     ld = {"@context": "https://schema.org", "@type": "Organization", "name": "Prolifics", "url": "https://prolifics.ai/", "foundingDate": "1978",
           "foundingLocation": "New York", "description": "AI, data and forward deployed engineering for the enterprise across data platforms, Salesforce, ServiceNow and SAP."}
     preload = '<link rel="preload" as="image" href="assets/img/%s.jpg">' % ERAS[0][4]
+    if main is None:
+        main = (logos() + stats() + standing() + practices() + fde() + proof() + industries() + platforms() + group() + guides() + cta())
+    if toggle is None: toggle = hero_html is None   # the light and dark switch belongs to pages that carry the 48 hero
+    if toggle:
+        a, b = CSS.index(LIGHT_A), CSS.index(LIGHT_B)
+        styles = '<style>%s</style><style id="lh">%s</style><style>%s%s</style><script>%s</script>' % (CSS[:a], CSS[a:b], CSS[b:], extra_css, THEME_INIT)
+    else:
+        styles = '<style>%s%s</style>' % (CSS, extra_css)
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">%s%s'
-            '<title>Prolifics | AI, Data & Forward Deployed Engineering</title>'
-            '<meta name="description" content="48 years of making enterprise technology work. Prolifics builds and runs AI across data platforms, Salesforce, ServiceNow and SAP, with forward deployed engineering pods.">'
-            '<script>document.documentElement.className+=" js"</script><meta name="theme-color" content="#FBFAF7"><link rel="icon" href="assets/favicon.png">%s<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-            '<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">'
-            '<style>%s</style><script type="application/ld+json">%s</script></head><body class="top">%s'
-            '<a class="skip" href="#main">Skip to content</a>%s%s<main id="main">%s%s%s%s%s%s%s%s%s%s%s</main>%s<script>%s</script></body></html>'
-            % (GTM_HEAD, robots, preload, CSS, json.dumps(ld), GTM_BODY, header(), drawer(), hero(), logos(), stats() + standing(), practices(), fde(), proof(), industries(),
-               platforms(), group(), guides(), cta(), footer(), JS))
+            '<title>%s</title><meta name="description" content="%s">'
+            '<script>document.documentElement.className+=" js"</script><meta name="theme-color" content="#FBFAF7"><link rel="icon" href="assets/favicon.png">%s'
+            '<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>%s<script type="application/ld+json">%s</script></head><body class="top">%s'
+            '<a class="skip" href="#main">Skip to content</a>%s%s<main id="main">%s%s</main>%s<script>%s%s</script></body></html>'
+            % (GTM_HEAD, robots, E(title), E(desc), preload, styles, json.dumps(ld), GTM_BODY,
+               header(toggle), drawer(), hero_html or hero(), main, footer(), JS, extra_js))
 
 def copy_images():
     src, dst = os.path.join(HERE, "img2"), os.path.join(DIST, "assets", "img")
@@ -322,6 +351,7 @@ if __name__ == "__main__":
     shutil.copy(os.path.join(GTM, "Prolifics-logo-2025.png"), os.path.join(DIST, "assets", "prolifics-logo.png"))
     shutil.copy(os.path.join(GTM, "prolifics-logo-white.png"), os.path.join(DIST, "assets", "prolifics-logo-white.png"))
     shutil.copy(os.path.join(GTM, "favicon.png"), os.path.join(DIST, "assets", "favicon.png"))
+    shutil.copytree(os.path.join(HERE, "fonts"), os.path.join(DIST, "assets", "fonts"), ignore=shutil.ignore_patterns("*.css"))
     from logoutil import prep
     for f in set(LOGOS + [s[0] for s in STORIES] + [c[0] for c in CASES]):
         LOGO_ASPECT[f] = prep(os.path.join(GTM, "clients", f), os.path.join(DIST, "assets", "clients", f))
@@ -336,8 +366,9 @@ if __name__ == "__main__":
     for f in ("ibm.svg", "sap.svg"):   # partner logos used by the IBM and SAP standing section
         prep(os.path.join(HERE, "partners", f), os.path.join(DIST, "assets", "partners", f))
     from optimize import optimize
+    # Light and dark (29 Nov 2026, Mouni): one home page, two looks. Light is the look approved on 22 Nov and stays the
+    # default; the switch in the header turns on the dark 48 hero from the 28 Nov build. See THEME_INIT above.
     out, n_img, img_bytes = optimize(page("--noindex" not in sys.argv), os.path.join(HERE, "img2"), os.path.join(DIST, "assets", "img"))
-    out = out.replace('href="assets/img/e1978.webp"', 'href="assets/img/e1978.webp"')
     import links as L
     out = L.delink(out); L.check(out, "/")
     open(os.path.join(DIST, "index.html"), "w", encoding="utf-8").write(out)

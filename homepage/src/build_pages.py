@@ -137,7 +137,7 @@ def hs_form(key=None):
             '<div class="lf-hp" aria-hidden="true"><input type="text" name="website_url" tabindex="-1" autocomplete="off"></div>'
             '<button class="btn btn-p" type="submit">Talk to Our Experts</button><div class="lf-m" role="status"></div>'
             '<div class="cf-p">By submitting, you agree that Prolifics may use these details to respond to your request, as described in the '
-            '<a href="/privacy-policy">Privacy Policy</a>.</div></form>'
+            '<a href="/privacy-policy">Privacy Policy</a> and, for the UK, the <a href="/uk/privacy-notice">UK privacy notice</a>.</div></form>'
             % (key, inp("firstname", "First name", req=True, ac="given-name"), inp("lastname", "Last name", req=True, ac="family-name"),
                inp("email", "Work email", "email", True, "email", "name@company.com"), inp("phone", "Phone", "tel", ac="tel"),
                inp("company", "Company", ac="organization"), inp("jobtitle", "Job title", ac="organization-title"),
@@ -166,8 +166,7 @@ def shell(title, desc, body, crumb):
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">%s%s'
             '<title>%s | Prolifics</title><meta name="description" content="%s">'
             '<script>document.documentElement.className+=" js"</script><meta name="theme-color" content="#FFFFFF"><link rel="icon" href="assets/favicon.png">'
-            '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-            '<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">'
+            '<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>'
             '<style>%s%s</style></head><body class="inner">%s'
             '<a class="skip" href="#main">Skip to content</a>%s%s%s<main id="main">%s</main>%s<script>%s%s</script></body></html>'
             % (H.GTM_HEAD, robots, E(title), E(desc), H.CSS, PCSS, H.GTM_BODY, H.header(), H.drawer(), crumbs(crumb), body, H.footer(), H.JS, PJS))
