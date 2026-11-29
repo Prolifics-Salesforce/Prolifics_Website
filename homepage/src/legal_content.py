@@ -34,6 +34,7 @@ PRIVACY = [
  ("collect", "What we collect and where it comes from", tbl(["What", "Examples", "Where it comes from"], [
     ("Enquiries", "Name, work email, phone, company, job title, country, your message and the page you used", "You, through our forms, email or phone"),
     ("Website use", "Pages viewed, time of visit, device and browser, approximate location from your IP address", "Google Analytics cookies, only if you accept them. Our hosting provider keeps short server logs for security"),
+    ("Pages viewed before an enquiry", "The pages you viewed on this site, your first page, the site that referred you and campaign tags", "A list kept in your own browser, only if you accept analytics cookies. It reaches us only if you then send a form, and is stored with your enquiry"),
     ("Business contacts", "Name, job title, employer, work email and phone", "You, your organization, events, and public professional sources such as company websites, professional networks and business data providers"),
     ("Events", "Registration details, attendance and dietary needs", "You, when you accept an invitation"),
     ("Clients, partners and suppliers", "Contact details of your staff, project communications, contract and invoice details", "You and your organization"),
@@ -81,6 +82,7 @@ PRIVACY = [
 COOKIES_TABLE = [
     ("prolifics_consent", "Prolifics", "Strictly necessary", "Remembers your cookie choices so we do not ask on every page", "180 days", "When you make a choice"),
     ("pl-theme (browser storage, not a cookie)", "Prolifics", "Strictly necessary", "Remembers whether you chose the light or the dark version of the page", "Until you clear it", "When you use the light and dark switch"),
+    ("plx_journey, plx_first (browser storage, not cookies)", "Prolifics", "Analytics", "Keep a list of the pages you viewed on this site (up to 30) and how you first arrived: first page, the site that referred you and campaign tags. Kept in your browser only, and sent to us with a form if you submit one", "Until you withdraw consent or clear it", "Only if you accept analytics"),
     ("_ga", "Google Analytics", "Analytics", "Tells one visitor from another, to count visitors and visits", "2 years", "Only if you accept analytics"),
     ("_ga_&lt;ID&gt;", "Google Analytics", "Analytics", "Keeps the state of the current visit", "2 years", "Only if you accept analytics"),
 ]
@@ -92,6 +94,6 @@ COOKIES = [
 <p>You can change your mind at any time with <button type="button" class="lnk" data-cookie-settings>Cookie settings</button>, also at the foot of every page. If you withdraw consent, we delete the cookies of that category from this site and stop loading the scripts that set them. Your browser settings can also block or delete cookies.</p>"""),
  ("list", "The cookies we use", tbl(["Cookie", "Set by", "Category", "Purpose", "Lasts", "When"], COOKIES_TABLE)
     + """<p>Google Analytics is loaded through Google Tag Manager, and neither loads unless you accept analytics. Fonts are served from this website, so loading a page sends nothing to a font provider. We do not use advertising or social media cookies.</p>"""),
- ("forms", "Contact forms", """<p>Our contact forms are part of this website and set no cookies. What you type is sent to our server and passed on to HubSpot, our CRM, to reach our team, as described in the <a href="/uk/privacy-notice">UK privacy notice</a>. No HubSpot script runs in your browser, and a submission is not linked to your browsing.</p>"""),
+ ("forms", "Contact forms", """<p>Our contact forms are part of this website and set no cookies. What you type is sent to our server and passed on to HubSpot, our CRM, to reach our team, as described in the <a href="/uk/privacy-notice">UK privacy notice</a>. No HubSpot script runs in your browser. If you have accepted analytics, the list of pages you viewed on this site and how you first arrived is sent with the form, so our team can see what you read before contacting us. If you have not, a submission is not linked to your browsing.</p>"""),
  ("changes", "Changes and contact", """<p>We update this policy when the cookies we use change, and show the date at the top. Questions: <a href="mailto:""" + EMAIL + """">""" + EMAIL + """</a>.</p>"""),
 ]

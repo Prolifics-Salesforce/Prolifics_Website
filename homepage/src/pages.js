@@ -83,8 +83,14 @@
       });
       if (bad) { bad.focus(); return; }
       btn.disabled = true; msg.className = "lf-m"; msg.textContent = "Sending your request";
+      // The pages viewed before this form and the first touch, kept by consent.js only with analytics consent (so
+      // both are empty without it). They are left in place after sending: a later form shows the fuller journey.
+      // hubspotutk exists only if a HubSpot script ever set it on this domain; it is passed on when it does.
+      var store = function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+      var hutk = (document.cookie.match(/(?:^|; )hubspotutk=([0-9a-f]{32})/) || [])[1];
+      var ctx = { pageUri: location.href, pageName: document.title }; if (hutk) ctx.hutk = hutk;
       fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fields: fields, context: { pageUri: location.href, pageName: document.title } }) })
+        body: JSON.stringify({ fields: fields, context: ctx, journey: store("plx_journey") || [], first_touch: store("plx_first") || null }) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error("rejected"); }); })
         .then(function () {
           var ok = document.createElement("div"), h = document.createElement("h3"), t = document.createElement("div");
