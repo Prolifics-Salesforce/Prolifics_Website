@@ -17,3 +17,5 @@ Requirements: Python 3.9+, Pillow, openpyxl, Google Chrome (PDF rendering), Verc
 Not included on purpose: `.git` history, `.vercel` project links, `node_modules`, caches, scraped reference HTML, and
 rebuildable GTM outputs (brochure PDFs, hub images, built microsites). Run the builders to regenerate them.
 `gcc-conclave/contacts.py` and the tracker hold guest work emails: keep them inside Prolifics.
+
+Deployment check: 29 November 2026.
