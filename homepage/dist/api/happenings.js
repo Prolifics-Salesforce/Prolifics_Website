@@ -56,3 +56,5 @@ module.exports = async function handler(req, res) {
     return send(502, { error: "Events are not available right now" });
   }
 };
+// One event with its cleaned body, or null: used by page.js to render the event page on the server.
+module.exports.one = async (slug) => { const row = await hubdb.find(slug); return row ? view(row, true) : null; };

@@ -710,6 +710,7 @@ if __name__ == "__main__":
         out = L.delink(P.absolutize(out)); L.check(out, "/" + path)
         # A page that still carries draft items marked todo (the UK privacy notice, until Prolifics legal confirms them)
         # is published but kept out of search engines and the sitemap. The 28 Nov build refused to build instead.
+        out = H.seo(out, path, canonical="/" + path not in ("/resources/article", "/resources/item", "/events/detail", "/thank-you"))
         if 'class="todo"' in out:
             DRAFTS.append("/" + path)
             if P.FINAL: out = out.replace("<title>", '<meta name="robots" content="noindex, nofollow"><title>', 1)
@@ -726,7 +727,18 @@ if __name__ == "__main__":
     listed = sorted("/" + p for p in pages if "/" + p not in SHELLS + DRAFTS)
     if "--only" in sys.argv: sys.exit("%d pages rebuilt (sitemap list and vercel.json left as they were)" % len(pages))
     json.dump(["/"] + listed, open(os.path.join(HERE, "api", "_paths.json"), "w"), indent=0)   # read by /api/sitemap
-    vc = {"headers": ([{"source": s, "headers": NOINDEX} for s in SHELLS + DRAFTS + ["/api/(.*)"]] if P.FINAL else [{"source": "/(.*)", "headers": NOINDEX}]), "trailingSlash": False,
+    # The three page shells, for api/page.js, which fills them in on the server for each article, item and event.
+    rd = lambda p: open(os.path.join(DIST, p, "index.html"), encoding="utf-8").read()
+    json.dump({"article": rd("resources/article"), "item": rd("resources/item"), "event": rd("events/detail")},
+              open(os.path.join(HERE, "api", "_shells.json"), "w", encoding="utf-8"))
+    # Security headers on every response (30 Nov 2026). The policy is the part that is safe with this build's inline
+    # styles and scripts: who may frame the site, where forms may post, no plugins, no <base> hijack. A script-src
+    # policy would need the inline code moved to files first.
+    SECURE = [{"key": "X-Content-Type-Options", "value": "nosniff"}, {"key": "X-Frame-Options", "value": "SAMEORIGIN"},
+              {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
+              {"key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"},
+              {"key": "Content-Security-Policy", "value": "frame-ancestors 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"}]
+    vc = {"headers": [{"source": "/(.*)", "headers": SECURE}] + ([{"source": s, "headers": NOINDEX} for s in SHELLS + DRAFTS + ["/api/(.*)"]] if P.FINAL else [{"source": "/(.*)", "headers": NOINDEX}]), "trailingSlash": False,
           # Solutions removed from the site (Mac, 23 Nov 2026): old links land on Services
           "redirects": [{"source": "/happenings", "destination": "/events", "permanent": False},   # renamed to Events, 28 Nov 2026
                         {"source": "/happenings/:slug", "destination": "/events/:slug", "permanent": False},
@@ -741,9 +753,10 @@ if __name__ == "__main__":
                         {"source": "/light", "destination": "/?theme=light", "permanent": False}],
           # every happening, and every library article, shares one page shell; the script on it reads the slug from the address
           "rewrites": [{"source": "/sitemap.xml", "destination": "/api/sitemap"}, {"source": "/robots.txt", "destination": "/api/sitemap?file=robots"},
-                       {"source": "/events/:slug", "destination": "/events/detail"},
-                       {"source": "/resources/article/:slug", "destination": "/resources/article"},
-                       {"source": "/resources/item/:slug", "destination": "/resources/item"}]}
+                       # rendered on the server since 30 Nov 2026, so crawlers get the title, tags and text (api/page.js)
+                       {"source": "/events/:slug", "destination": "/api/page?kind=event&slug=:slug"},
+                       {"source": "/resources/article/:slug", "destination": "/api/page?kind=article&slug=:slug"},
+                       {"source": "/resources/item/:slug", "destination": "/api/page?kind=item&slug=:slug"}]}
     json.dump(vc, open(os.path.join(DIST, "vercel.json"), "w"), indent=1)
     shutil.copytree(os.path.join(HERE, "api"), os.path.join(DIST, "api"), dirs_exist_ok=True)   # /api/lead: sends form submissions to HubSpot
     print("%d pages, dashes %d, exclamation %d" % (len(pages) + 1, total_d, total_x))

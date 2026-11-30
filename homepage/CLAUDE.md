@@ -209,6 +209,26 @@ Both previews redirect inner pages (/services/..., /solutions/..., /about, /cont
    properties (no schema scope), so that was not checked from here. The cookie policy and UK privacy notice describe
    the list. The consent rule is for the owner to confirm with legal.
 
+32. Audit follow-up (30 Nov 2026). An outside audit of this build was checked; what it got right and wrong is in the
+   corrected copy of that report. Fixed here:
+   - Canonical link and Open Graph and Twitter tags on every page: `seo()` and `SITE_URL` in build_home.py. Set
+     `SITE_URL` in the environment when the production domain is attached, and rebuild.
+   - Security headers on every response: `SECURE` in build_site.py, written to `dist/vercel.json`.
+   - Article, item and event pages are rendered on the server: `src/api/page.js`. `/resources/article/<slug>`,
+     `/resources/item/<slug>` and `/events/<slug>` are rewritten to it. It fills the page shell (`_shells.json`,
+     written by build_site.py) with the title, description, canonical, social tags, Article, VideoObject or Event
+     structured data and the full text, and answers 404 for an unknown slug. The page scripts see `data-ssr` and
+     leave the content alone. If HubSpot cannot be read the plain shell is served and the script fills it as before.
+   - Hero paint: only the first era's photo is in the HTML; the other seven are attached by home.js after load.
+     Each hero photo has a phone version ("-s", 1100 px, made by optimize.py) chosen by the CSS at the end of
+     palette.css, and the preload is split by screen width. On a phone the first photo is about 180 KB, not 600 KB.
+   - /api/lead refuses more than 5 submissions in 10 minutes from one address (in memory per function instance,
+     so a brake on bursts, not a guarantee; a shared store or a Vercel firewall rule is the stronger version).
+   Still open from that audit: shared CSS and JS are repeated in every page (a trade for no blocking requests); the
+   accessibility items Lighthouse flagged (heading order, contrast, list markup) were not re-measured; the same
+   posts are public on the HubSpot-hosted blog address; test posts in HubSpot appear in the sitemap; no redirect
+   map from the old site; the production domain.
+
 ## House rules for everything written
 
 American English. No em or en dashes (builders print a count, it must be 0). No exclamation marks. No pricing.

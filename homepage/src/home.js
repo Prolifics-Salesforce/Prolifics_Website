@@ -157,3 +157,17 @@
   set(document.documentElement.classList.contains("dk") ? "dark" : "light");
   bs.forEach(function (b) { b.addEventListener("click", function () { set(b.getAttribute("data-theme"), true); }); });
 })();
+
+/* ---------- hero photos for the later eras: attached once the page has loaded (30 Nov 2026) ----------
+   The first era's photo is in the HTML and preloaded. The other seven wait here so they do not slow the first paint. */
+(function () {
+  function attach() {
+    [].forEach.call(document.querySelectorAll("[data-bg]"), function (e) {
+      e.style.setProperty("--bg", "url(" + e.getAttribute("data-bg") + ")");
+      if (e.getAttribute("data-bgs")) e.style.setProperty("--bgs", "url(" + e.getAttribute("data-bgs") + ")");
+      e.removeAttribute("data-bg");
+    });
+  }
+  if (document.readyState === "complete") setTimeout(attach, 200);
+  else window.addEventListener("load", function () { setTimeout(attach, 200); });
+})();

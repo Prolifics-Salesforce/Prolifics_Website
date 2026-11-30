@@ -17,11 +17,12 @@ def optimize(html, src_dir, dst_dir, quality=70):
     names = sorted(set(re.findall(r"assets/img/([\w-]+)\.jpg", html)))
     total = 0
     for n in names:
-        im = Image.open(os.path.join(src_dir, n + ".jpg")).convert("RGB")
-        w = width_for(n)
+        small = n.endswith("-s") and not os.path.exists(os.path.join(src_dir, n + ".jpg"))   # "-s": the phone version of a hero photo
+        im = Image.open(os.path.join(src_dir, (n[:-2] if small else n) + ".jpg")).convert("RGB")
+        w = 1100 if small else width_for(n)
         if im.width > w:
             im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
         out = os.path.join(dst_dir, n + ".webp")
-        im.save(out, "WEBP", quality=76 if n.startswith(("e1", "e2", "n1", "n2")) else quality, method=6)
+        im.save(out, "WEBP", quality=70 if small else 76 if n.startswith(("e1", "e2", "n1", "n2")) else quality, method=6)
         total += os.path.getsize(out)
     return re.sub(r"assets/img/([\w-]+)\.jpg", r"assets/img/\1.webp", html), len(names), total

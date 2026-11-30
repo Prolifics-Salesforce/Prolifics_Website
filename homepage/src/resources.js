@@ -86,7 +86,19 @@
     var wait = document.getElementById("rs-wait"), seg = location.pathname.replace(/\/+$/, "").split("/").pop(), slug = "";
     try { slug = decodeURIComponent(seg); } catch (e) { slug = ""; }
     function missing(msg) { wait.textContent = msg + " "; var a = el("a", "", "See all resources"); a.href = "/resources#library"; wait.appendChild(a); }
-    if (!slug || slug === "article" || slug === "item") missing("This resource is not available.");
+    function related(typeSlug, typeLabel, own) {
+      get("/api/resources?type=" + encodeURIComponent(typeSlug)).then(function (m) {
+        var rest = ((m.ok && m.data.items) || []).filter(function (y) { return y.slug !== own; }).slice(0, 3);
+        if (!rest.length) return;
+        var grid = document.getElementById("rs-rel-list"); rest.forEach(function (y) { grid.appendChild(card(y)); });
+        document.getElementById("rs-rel-h").textContent = "More " + typeLabel.toLowerCase();
+        document.getElementById("rs-rel").hidden = false;
+      }).catch(function () {});
+    }
+    /* The server has already written this page (api/page.js): keep its content and only add the related list. */
+    if (one.getAttribute("data-ssr")) { if (one.getAttribute("data-type")) related(one.getAttribute("data-type"), document.getElementById("rs-type").textContent, slug); }
+    else if (wait.getAttribute("data-ssr")) { /* the server already said it is not available */ }
+    else if (!slug || slug === "article" || slug === "item") missing("This resource is not available.");
     else get("/api/resources?slug=" + encodeURIComponent(slug)).then(function (r) {
       if (r.status === 404) return missing("This resource is not available.");
       if (!r.ok) throw new Error("unavailable");
@@ -109,14 +121,7 @@
         body.parentNode.insertBefore(o, body.nextSibling);
       }
       wait.hidden = true; one.hidden = false;
-      if (!x.type) return;
-      get("/api/resources?type=" + encodeURIComponent(x.type.slug)).then(function (m) {
-        var rest = ((m.ok && m.data.items) || []).filter(function (y) { return y.slug !== x.slug; }).slice(0, 3);
-        if (!rest.length) return;
-        var grid = document.getElementById("rs-rel-list"); rest.forEach(function (y) { grid.appendChild(card(y)); });
-        document.getElementById("rs-rel-h").textContent = "More " + x.type.label.toLowerCase();
-        document.getElementById("rs-rel").hidden = false;
-      }).catch(function () {});
+      if (x.type) related(x.type.slug, x.type.label, x.slug);
     }).catch(function () { missing("This resource could not be loaded."); });
   }
 })();

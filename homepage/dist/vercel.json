@@ -1,6 +1,31 @@
 {
  "headers": [
   {
+   "source": "/(.*)",
+   "headers": [
+    {
+     "key": "X-Content-Type-Options",
+     "value": "nosniff"
+    },
+    {
+     "key": "X-Frame-Options",
+     "value": "SAMEORIGIN"
+    },
+    {
+     "key": "Referrer-Policy",
+     "value": "strict-origin-when-cross-origin"
+    },
+    {
+     "key": "Permissions-Policy",
+     "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    },
+    {
+     "key": "Content-Security-Policy",
+     "value": "frame-ancestors 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+    }
+   ]
+  },
+  {
    "source": "/resources/article",
    "headers": [
     {
@@ -114,15 +139,15 @@
   },
   {
    "source": "/events/:slug",
-   "destination": "/events/detail"
+   "destination": "/api/page?kind=event&slug=:slug"
   },
   {
    "source": "/resources/article/:slug",
-   "destination": "/resources/article"
+   "destination": "/api/page?kind=article&slug=:slug"
   },
   {
    "source": "/resources/item/:slug",
-   "destination": "/resources/item"
+   "destination": "/api/page?kind=item&slug=:slug"
   }
  ]
 }
