@@ -109,7 +109,7 @@ def drawer():
 
 # ---------------------------------------------------------------- hero: 48 years
 HERO_H1 = '48 years of making enterprise technology work. <em>Now we put AI to work inside it.</em>'
-HERO_LEAD = ('From developer tools in New York to AI agents in production: integration, data, Salesforce, ServiceNow and SAP, '
+HERO_LEAD = ('From developer tools in New York to AI agents in production: integration, data, Salesforce, IBM and SAP, '
              'delivered by 2,000+ engineers with forward deployed pods inside your teams.')
 
 def hero(kick="Celebrating 48 years of enterprise engineering", h1=HERO_H1, lead=HERO_LEAD,
@@ -170,7 +170,10 @@ def stats():
 
 def practices():
     rows = []
-    for i, p in enumerate(PRACTICES):
+    # Order of this section only (Mouni, 30 Nov 2026): Application and Cloud, Business Transformation and Quality
+    # Engineering first, then AI and Data, FDE, Salesforce, ServiceNow and SAP. Menus and the footer keep PRACTICES order.
+    by_key = {p["k"]: p for p in PRACTICES}
+    for i, p in enumerate(by_key[k] for k in ("app", "bt", "qe", "ai", "fde", "sf", "sn", "sap")):
         n = sum(len(l) for h, l in p["groups"])
         groups = "".join('<div class="pg"><h4>%s</h4><ul>%s</ul></div>' % (E(h), "".join('<li><a href="%s">%s</a></li>' % (u, E(t)) for t, u in links)) for h, links in p["groups"])
         rows.append('<li class="pr%s" data-img="assets/img/%s.jpg"><button type="button" class="pr-b" aria-expanded="%s" aria-controls="pr-%s">'
