@@ -45,6 +45,17 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 
 function clean(v, max) { return v == null ? "" : String(v).trim().slice(0, max || 500); }
 
+// Rate limit (30 Nov 2026): at most LIMIT submissions per address in WINDOW. The count lives in this function
+// instance's memory, so it slows a burst from one address but is not a hard guarantee across instances: a store
+// shared by all instances (Vercel KV or the firewall's rate limit rule) is the stronger version of this.
+const LIMIT = 5, WINDOW = 10 * 60 * 1000, hits = new Map();
+function limited(ip) {
+  const now = Date.now(), list = (hits.get(ip) || []).filter((t) => now - t < WINDOW);
+  if (hits.size > 5000) hits.clear();
+  if (list.length >= LIMIT) { hits.set(ip, list); return true; }
+  list.push(now); hits.set(ip, list); return false;
+}
+
 const JOURNEY_PORTALS = ["52356695"];   // Prolifics HubSpot Dev (sandbox) only, for now
 const PATH = /^\/[A-Za-z0-9\-._~\/%]*$/, HUTK = /^[0-9a-f]{32}$/i;
 // one line, and "|" stays the column separator: "Contact | Prolifics" is written "Contact - Prolifics"
@@ -111,6 +122,8 @@ module.exports = async function handler(req, res) {
 
   // Honeypot: bots fill the hidden field. Answer as if it worked, send nothing.
   if (input.website_url) return reply(200, { ok: true });
+  if (process.env.HUBSPOT_DRY_RUN !== "1" && limited((req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown"))
+    return reply(429, { ok: false, error: "Too many requests. Please try again in a few minutes." });
 
   const v = {};
   for (const n of ALLOWED) { const x = clean(input[n], MAX[n]); if (x) v[n] = x; }

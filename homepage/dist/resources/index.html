@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Resource Center | Prolifics</title><meta name="description" content="Blogs, news, case studies, planning guides, one pagers and videos from Prolifics."><script>document.documentElement.className+=" js"</script><meta name="theme-color" content="#FFFFFF"><link rel="icon" href="/assets/favicon.png"><link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin><style>/* Inter and Inter Tight, self hosted (27 Nov 2026) so no visitor IP goes to Google before consent. SIL Open Font License. Latin and Latin Extended only. */
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Resource Center | Prolifics</title><meta name="description" content="Blogs, news, case studies, planning guides, one pagers and videos from Prolifics."><link rel="canonical" href="https://prolificswebsite.vercel.app/resources"><meta property="og:type" content="website"><meta property="og:site_name" content="Prolifics"><meta property="og:title" content="Resource Center | Prolifics"><meta property="og:description" content="Blogs, news, case studies, planning guides, one pagers and videos from Prolifics."><meta property="og:url" content="https://prolificswebsite.vercel.app/resources"><meta property="og:image" content="https://prolificswebsite.vercel.app/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Resource Center | Prolifics"><meta name="twitter:description" content="Blogs, news, case studies, planning guides, one pagers and videos from Prolifics."><meta name="twitter:image" content="https://prolificswebsite.vercel.app/assets/og.jpg"><script>document.documentElement.className+=" js"</script><meta name="theme-color" content="#FFFFFF"><link rel="icon" href="/assets/favicon.png"><link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin><style>/* Inter and Inter Tight, self hosted (27 Nov 2026) so no visitor IP goes to Google before consent. SIL Open Font License. Latin and Latin Extended only. */
 @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:'Inter Tight';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/inter-tight-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
@@ -566,6 +566,9 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 .dk .top .thm button{color:rgba(255,255,255,.7)}.dk .top .thm button:hover{color:#fff}
 .dk .top .thm button[aria-pressed=true]{background:#fff;color:#0B0F1A}
 @media (prefers-reduced-motion:reduce){.thm button{transition:none}}
+/* hero photos come from two variables set per layer: --bg, and --bgs for phones (30 Nov 2026, see hero() in build_home.py) */
+.n48-l,.wash{background-image:var(--bg)}
+@media (max-width:820px){.n48-l,.wash{background-image:var(--bgs,var(--bg))}}
 /* Static client logo grid (22 Nov 2026), shared by the home page and inner pages. Even 6 column wall, generous rows,
    monochrome until hover. Replaces the scrolling marquee. */
 .lgw{background:#FAFAF8;border-bottom:1px solid var(--line);padding:88px 0 96px}
@@ -1279,7 +1282,19 @@ html.cmp-lock{overflow:hidden}
     var wait = document.getElementById("rs-wait"), seg = location.pathname.replace(/\/+$/, "").split("/").pop(), slug = "";
     try { slug = decodeURIComponent(seg); } catch (e) { slug = ""; }
     function missing(msg) { wait.textContent = msg + " "; var a = el("a", "", "See all resources"); a.href = "/resources#library"; wait.appendChild(a); }
-    if (!slug || slug === "article" || slug === "item") missing("This resource is not available.");
+    function related(typeSlug, typeLabel, own) {
+      get("/api/resources?type=" + encodeURIComponent(typeSlug)).then(function (m) {
+        var rest = ((m.ok && m.data.items) || []).filter(function (y) { return y.slug !== own; }).slice(0, 3);
+        if (!rest.length) return;
+        var grid = document.getElementById("rs-rel-list"); rest.forEach(function (y) { grid.appendChild(card(y)); });
+        document.getElementById("rs-rel-h").textContent = "More " + typeLabel.toLowerCase();
+        document.getElementById("rs-rel").hidden = false;
+      }).catch(function () {});
+    }
+    /* The server has already written this page (api/page.js): keep its content and only add the related list. */
+    if (one.getAttribute("data-ssr")) { if (one.getAttribute("data-type")) related(one.getAttribute("data-type"), document.getElementById("rs-type").textContent, slug); }
+    else if (wait.getAttribute("data-ssr")) { /* the server already said it is not available */ }
+    else if (!slug || slug === "article" || slug === "item") missing("This resource is not available.");
     else get("/api/resources?slug=" + encodeURIComponent(slug)).then(function (r) {
       if (r.status === 404) return missing("This resource is not available.");
       if (!r.ok) throw new Error("unavailable");
@@ -1302,14 +1317,7 @@ html.cmp-lock{overflow:hidden}
         body.parentNode.insertBefore(o, body.nextSibling);
       }
       wait.hidden = true; one.hidden = false;
-      if (!x.type) return;
-      get("/api/resources?type=" + encodeURIComponent(x.type.slug)).then(function (m) {
-        var rest = ((m.ok && m.data.items) || []).filter(function (y) { return y.slug !== x.slug; }).slice(0, 3);
-        if (!rest.length) return;
-        var grid = document.getElementById("rs-rel-list"); rest.forEach(function (y) { grid.appendChild(card(y)); });
-        document.getElementById("rs-rel-h").textContent = "More " + x.type.label.toLowerCase();
-        document.getElementById("rs-rel").hidden = false;
-      }).catch(function () {});
+      if (x.type) related(x.type.slug, x.type.label, x.slug);
     }).catch(function () { missing("This resource could not be loaded."); });
   }
 })();
@@ -1471,6 +1479,20 @@ html.cmp-lock{overflow:hidden}
   }
   set(document.documentElement.classList.contains("dk") ? "dark" : "light");
   bs.forEach(function (b) { b.addEventListener("click", function () { set(b.getAttribute("data-theme"), true); }); });
+})();
+
+/* ---------- hero photos for the later eras: attached once the page has loaded (30 Nov 2026) ----------
+   The first era's photo is in the HTML and preloaded. The other seven wait here so they do not slow the first paint. */
+(function () {
+  function attach() {
+    [].forEach.call(document.querySelectorAll("[data-bg]"), function (e) {
+      e.style.setProperty("--bg", "url(" + e.getAttribute("data-bg") + ")");
+      if (e.getAttribute("data-bgs")) e.style.setProperty("--bgs", "url(" + e.getAttribute("data-bgs") + ")");
+      e.removeAttribute("data-bg");
+    });
+  }
+  if (document.readyState === "complete") setTimeout(attach, 200);
+  else window.addEventListener("load", function () { setTimeout(attach, 200); });
 })();
 
 /* Cookie consent (27 Nov 2026, UK GDPR and PECR). Nothing non-essential loads before a choice.

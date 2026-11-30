@@ -31,6 +31,34 @@ GTM_ID = os.environ.get("GTM_ID", "GTM-P5ZMJ49Q")
 GTM_HEAD = ""
 GTM_BODY = ""
 
+# ---------------------------------------------------------------- canonical and social tags (30 Nov 2026)
+# Every built page gets a canonical link and Open Graph and Twitter tags, added to the finished HTML by seo() so it
+# covers both page shells. The address comes from SITE_URL: set it in the environment when the production domain is
+# attached, or change the default here, and rebuild. The pages that are only shells for HubSpot content (an article,
+# an item, an event) get the social tags but no canonical: their real address carries a slug this build cannot know.
+SITE_URL = os.environ.get("SITE_URL", "https://prolificswebsite.vercel.app").rstrip("/")
+OG_IMAGE = "/assets/og.jpg"   # 1200 x 630, made from the first hero photo by the build
+
+def seo(out, path, canonical=True):
+    t, d = re.search(r"<title>(.*?)</title>", out, re.S), re.search(r'<meta name="description" content="([^"]*)">', out)
+    if not t or not d or 'property="og:title"' in out: return out
+    url = SITE_URL + ("" if path in ("", "/") else "/" + path.strip("/")) + ("/" if path in ("", "/") else "")
+    tags = (('<link rel="canonical" href="%s">' % url if canonical else "")
+            + '<meta property="og:type" content="website"><meta property="og:site_name" content="Prolifics">'
+            + '<meta property="og:title" content="%s"><meta property="og:description" content="%s">' % (t.group(1), d.group(1))
+            + ('<meta property="og:url" content="%s">' % url if canonical else "")
+            + '<meta property="og:image" content="%s"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' % (SITE_URL + OG_IMAGE)
+            + '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s">' % t.group(1)
+            + '<meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s">' % (d.group(1), SITE_URL + OG_IMAGE))
+    return out.replace(d.group(0), d.group(0) + tags, 1)
+
+def og_image():
+    im = Image.open(os.path.join(HERE, "img2", ERAS[0][4] + ".jpg")).convert("RGB")
+    w, h = im.size; r = 1200 / 630
+    if w / h > r: nw = round(h * r); im = im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+    else: nh = round(w / r); im = im.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
+    im.resize((1200, 630), Image.LANCZOS).save(os.path.join(DIST, "assets", "og.jpg"), quality=82, optimize=True, progressive=True)
+
 # ---------------------------------------------------------------- header and mega menus (menu from the reference site)
 def mega_services():
     rail, panes = [], []
@@ -115,8 +143,13 @@ HERO_LEAD = ('From developer tools in New York to AI agents in production: integ
 def hero(kick="Celebrating 48 years of enterprise engineering", h1=HERO_H1, lead=HERO_LEAD,
          ctas=(("Talk to Our Experts", "/contact"), ("Our 48 year story", "/about")), label="48 years of Prolifics"):
     """The 48 year hero. h1 is trusted HTML (it carries an <em>); everything else is escaped."""
-    layers = "".join('<span class="n48-l%s" style="background-image:url(assets/img/%s.jpg)" aria-hidden="true">48</span>' % (" on" if i == 0 else "", e[4]) for i, e in enumerate(ERAS))
-    washes = "".join('<span class="wash%s" style="background-image:url(assets/img/%s.jpg)"></span>' % (" on" if i == 0 else "", e[4]) for i, e in enumerate(ERAS))
+    # Hero photos (30 Nov 2026): only the first era's photo loads with the page; the other seven are attached by
+    # home.js after the page has loaded, so they no longer compete with the first paint. Each photo also has a small
+    # version ("-s", made by optimize.py) that phones use. The CSS that reads --bg and --bgs is at the end of palette.css.
+    def bg(i, n):
+        return ('style="--bg:url(assets/img/%s.jpg);--bgs:url(assets/img/%s-s.jpg)"' if i == 0 else 'data-bg="assets/img/%s.jpg" data-bgs="assets/img/%s-s.jpg"') % (n, n)
+    layers = "".join('<span class="n48-l%s" %s aria-hidden="true">48</span>' % (" on" if i == 0 else "", bg(i, e[4])) for i, e in enumerate(ERAS))
+    washes = "".join('<span class="wash%s" %s></span>' % (" on" if i == 0 else "", bg(i, e[4])) for i, e in enumerate(ERAS))
     ticks = "".join('<li><button type="button" class="tk" data-y="%s" data-t="%s" data-d="%s" aria-label="%s, %s"><span class="tk-y">%s</span><span class="tk-bar"><i></i></span></button></li>'
                     % (E(y), E(t), E(d), E(sh), E(y), E(sh)) for i, (y, sh, t, d, im) in enumerate(ERAS))
     y0, sh0, t0, d0, _ = ERAS[0]
@@ -321,7 +354,8 @@ def page(final=False, hero_html=None, main=None, title="Prolifics | AI, Data & F
     robots = "" if final else '<meta name="robots" content="noindex, nofollow">'
     ld = {"@context": "https://schema.org", "@type": "Organization", "name": "Prolifics", "url": "https://prolifics.ai/", "foundingDate": "1978",
           "foundingLocation": "New York", "description": "AI, data and forward deployed engineering for the enterprise across data platforms, Salesforce, ServiceNow and SAP."}
-    preload = '<link rel="preload" as="image" href="assets/img/%s.jpg">' % ERAS[0][4]
+    preload = ('<link rel="preload" as="image" href="assets/img/%s.jpg" media="(min-width:821px)" fetchpriority="high">'
+               '<link rel="preload" as="image" href="assets/img/%s-s.jpg" media="(max-width:820px)" fetchpriority="high">' % (ERAS[0][4], ERAS[0][4]))
     if main is None:
         main = (logos() + stats() + standing() + practices() + fde() + proof() + industries() + platforms() + group() + guides() + cta())
     if toggle is None: toggle = hero_html is None   # the light and dark switch belongs to pages that carry the 48 hero
@@ -374,6 +408,7 @@ if __name__ == "__main__":
     out, n_img, img_bytes = optimize(page("--noindex" not in sys.argv), os.path.join(HERE, "img2"), os.path.join(DIST, "assets", "img"))
     import links as L
     out = L.delink(out); L.check(out, "/")
+    og_image(); out = seo(out, "/")
     open(os.path.join(DIST, "index.html"), "w", encoding="utf-8").write(out)
     print("images %d, %.0f KB" % (n_img, img_bytes / 1024))
     paths = ["/services/:p*", "/solutions/:p*", "/solutions", "/industries/:p*", "/industries", "/about/:p*", "/about",

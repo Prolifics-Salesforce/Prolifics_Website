@@ -88,6 +88,16 @@ function view(x, full) {
   return o;
 }
 
+// One item with its cleaned body, or null: used by page.js to render the article and item pages on the server.
+async function one(slug) {
+  const all = await store.items(), x = SLUG.test(slug) ? all.find((y) => y.slug === slug) : null;
+  if (!x) return null;
+  const item = view(x, true), known = new Set(all.filter((y) => y.kind === "post").map((y) => y.slug));
+  item.body = cleanBody(x.kind === "post" ? await store.postBody(x) : x.body, known);
+  if (x.kind === "post") item.summary = item.summary || "";
+  return item;
+}
+
 module.exports = async function handler(req, res) {
   const send = (code, obj, cacheable) => {
     res.statusCode = code;
@@ -120,3 +130,4 @@ module.exports = async function handler(req, res) {
     return send(502, { error: "Resources are not available right now" });
   }
 };
+module.exports.one = one;

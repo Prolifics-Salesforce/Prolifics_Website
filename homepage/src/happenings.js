@@ -71,7 +71,9 @@
     var wait = document.getElementById("hp-wait"), seg = location.pathname.replace(/\/+$/, "").split("/").pop(), slug = "";
     try { slug = decodeURIComponent(seg); } catch (e) { slug = ""; }
     function missing(msg) { wait.textContent = msg + " "; var a = el("a", "", "See all events"); a.href = "/events"; wait.appendChild(a); }
-    if (!slug || slug === "detail" || slug === "events") missing("This event is not available.");
+    /* The server has already written this page (api/page.js), or already said the event is not available. */
+    if (one.getAttribute("data-ssr") || wait.getAttribute("data-ssr")) { }
+    else if (!slug || slug === "detail" || slug === "events") missing("This event is not available.");
     else get("/api/happenings?slug=" + encodeURIComponent(slug)).then(function (r) {
       if (r.status === 404) return missing("This event is not available.");
       if (!r.ok) throw new Error("unavailable");
